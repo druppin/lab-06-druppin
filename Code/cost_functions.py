@@ -1,4 +1,6 @@
 import numpy as np
+import math
+import copy
 
 class GaussianCostFunction:
     """
@@ -9,6 +11,8 @@ class GaussianCostFunction:
         The constructor takes the feature matrix and true y values
         for the training data.
         """
+        self.training_features = features
+        self.y_true = y_true
         
     
     def predict(self, features, params):
@@ -20,13 +24,24 @@ class GaussianCostFunction:
         x values.  The params is a length-2 array of the
         mean (mu) and std deviation (sigma).
         """
-        
+        def gaussian_single_var(x, mu, sigma):
+            top = math.e**(-0.5*((x-mu)/sigma)**2)
+            bottom = sigma*math.sqrt(2*math.pi)
+            return top/bottom
+        vectorized_gaussian_single_var = np.vectorize(gaussian_single_var)
+        def gaussian_model(x,mu,sigma):
+            x_dupe = copy.deepcopy(x)
+            return vectorized_gaussian_single_var(x_dupe,mu,sigma)
+        return gaussian_model(features, params[0], params[1])
+
+    
         
     def _mse(self, y_true, pred_y):
         """
         Calculates the mean-squared error between the predicted and
         true y values.
         """
+        return np.mean((np.subtract(y_true, pred_y))**2)
         
         
     def cost(self, params):
@@ -39,6 +54,8 @@ class GaussianCostFunction:
         2. Calculate the error between the true and predicted y values
         3. Return the error
         """
+        y_pred = self.predict(self.training_features, params)
+        return self._mse(self.y_true, y_pred)
         
 class LinearCostFunction:
     """
@@ -50,7 +67,8 @@ class LinearCostFunction:
         for the training data.
         
         """
-        
+        self.training_features = features
+        self.y_true = y_true
     
     def predict(self, features, params):
         """
@@ -60,12 +78,19 @@ class LinearCostFunction:
         We expect that the features are a NxM matrix.
         The params are a 1D array of length M.
         """
+
+        # def multiple_linear_regression(x, w):
+        #     # the predictor values will be put vertically in the columns of x
+        #     x = np.c_[x, np.ones(len(x))]
+        #     # print(x)
+        return features @ np.transpose(params)
         
     def _mse(self, y_true, pred_y):
         """
         Calculates the mean-squared error between the predicted and
         true y values.
         """
+        return np.mean((np.subtract(y_true, pred_y)) ** 2)
         
         
     def cost(self, params):
@@ -78,3 +103,5 @@ class LinearCostFunction:
         2. Calculate the error between the true and predicted y values
         3. Return the error
         """
+        y_pred = self.predict(self.training_features, params)
+        return self._mse(self.y_true, y_pred)

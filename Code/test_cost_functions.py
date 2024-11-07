@@ -76,7 +76,7 @@ class TestGaussianCostFunction(unittest.TestCase):
         Fits the Gaussian model using estimates for
         the mean and variance.
         """
-        data = np.loadtxt("gaussdist.csv", delimiter=",")
+        data = np.loadtxt("../Data/gaussdist.csv", delimiter=",")
         
         y = data[:, 0]
         X = data[:, 1]
